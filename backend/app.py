@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Path, Query, HTTPException
 from fastapi.responses import JSONResponse
-from models import Employee
+from models import Employee, PredictionRequest
+from utils.prediction import predict_data
 app = FastAPI()
 
 @app.get("/")
@@ -8,9 +9,11 @@ def home():
     return ({"message" : "Use our API to query, insert and predict data"})
 
 @app.get("/predict")
-def predict(credit_score : float = Query(..., description="Employee credit score" , gt=0), 
-            country : str = Query("India" ,description="country of the employee")):
-    return ({"message" : "sucessfull"})
+def predict(request : PredictionRequest = Query(...)):
+    request = dict(request)
+    print(request)
+    prediction = predict_data(request)
+    return JSONResponse(status_code=200 , content = {"prediction" : str(prediction[0])})
 
 @app.post("/insert")
 def insert_data(employee: Employee): 
